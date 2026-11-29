@@ -1,0 +1,2 @@
+The image shows a detailed and well-organized computer system. The system includes various components such as:
+1. **Control Unit**: This is a central component of the system, responsible for controlling the computer's operations. It contains various controls like input and output buttons, switches, and other input and
