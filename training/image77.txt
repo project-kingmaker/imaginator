@@ -1,0 +1,1 @@
+The image displays a black and white diagram that includes a server and client. The server is labeled as "SENDER" and includes a series of icons, including a CPU, a keyboard, and a monitor. The client is also labeled as "JS" and includes a series of icons,

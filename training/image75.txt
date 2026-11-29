@@ -1,0 +1,3 @@
+The image is a black and white diagram showing the internal components of a computer system. The diagram includes:
+1. **Python Orchestration Plane**: A box with a label indicating it’s part of the Python or Control Plane.
+2. **Optical Fiber**: A box with

@@ -1,0 +1,3 @@
+The image is an illustration that primarily features two-stage data architecture. The central focus is on two-stage data architecture. The illustration includes:
+1. **Two-stage Architecture**: This section includes two stages:
+2. **Detecting Source**: This section includes a diagram showing the source

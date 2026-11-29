@@ -1,0 +1,1 @@
+The image is a black and white diagram that compares the transitions in agent orchestration with the stateful domain special. The diagram consists of a central circle with arrows pointing to different parts of the diagram. The central circle contains an image of a clock, a person, and a chair. The person is
