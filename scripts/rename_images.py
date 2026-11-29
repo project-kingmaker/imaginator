@@ -42,21 +42,22 @@ def process_and_rename(image_path: Path, new_name: str, directory: Path) -> Path
     if img.mode not in ("RGB", "L"):
         img = img.convert("RGB")
 
-    # Resize to 512x512 using LANCZOS (high quality downscale)
-    img.thumbnail((PROCESS_SIZE, PROCESS_SIZE), Image.LANCZOS)
+    # Step 1: Downscale if larger than 512px (thumbnail never upscales)
+    if img.width > PROCESS_SIZE or img.height > PROCESS_SIZE:
+        img.thumbnail((PROCESS_SIZE, PROCESS_SIZE), Image.LANCZOS)
 
-    # Force square by center-cropping if aspect ratio differs
-    if img.width != PROCESS_SIZE or img.height != PROCESS_SIZE:
-        # Center crop
-        w, h = img.size
-        size = min(w, h)
-        left = (w - size) // 2
-        top = (h - size) // 2
-        right = left + size
-        bottom = top + size
-        img = img.crop((left, top, right, bottom))
+    # Step 2: Center-crop to square
+    w, h = img.size
+    size = min(w, h)
+    img = img.crop((
+        (w - size) // 2, (h - size) // 2,
+        (w + size) // 2, (h + size) // 2,
+    ))
 
-    # Desaturate (convert to grayscale)
+    # Step 3: Resize to exact 512x512 (handles both up- and down-scaling)
+    img = img.resize((PROCESS_SIZE, PROCESS_SIZE), Image.LANCZOS)
+
+    # Step 4: Desaturate (convert to grayscale)
     img = img.convert("L")
 
     # Save as JPEG (grayscale JPEG is fine)
