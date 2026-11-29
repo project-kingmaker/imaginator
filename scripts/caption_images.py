@@ -2,9 +2,13 @@
 """
 Auto-caption training images using a Vision Language Model (mlx-vlm).
 
-Works around GPU memory limits by pre-resizing images to 224px before
-passing them to the model, which drastically reduces the visual token
-count that the vision encoder would otherwise create at 512px.
+Images are pre-resized to 224px before passing to the model. This bypasses
+mlx-vlm's internal 512px vision encoder resize, which creates ~1000 visual
+tokens per image and exhausts Metal GPU memory on 16 GB Macs. With 224px
+input the visual token count drops to ~100 — peak GPU memory is ~1.2 GB.
+
+The model used is SmolVLM 256M 4-bit — lightweight, fast, and sufficient
+for training-data-style captions.
 
 Usage:
     python caption_images.py [directory]
@@ -13,14 +17,15 @@ Arguments:
     directory       Path to the training images folder (default: current directory)
     --model NAME    VLM model to use (default: SmolVLM-256M-Instruct-4bit)
     --prompt TEXT   Caption prompt template (default: detailed description)
-    --max-tokens N  Max output tokens (default: 60, ~2-3 sentences)
-    --max-size N    Max pixel dimension for resizing (default: 224)
+    --max-tokens N  Max output tokens (default: 60, ~2-4 sentences)
+    --max-size N    Max pixel dimension for GPU processing (default: 224)
     --dry-run       List images and exit without captioning
 
 Example:
     python caption_images.py
-    python caption_images.py --max-tokens 100  # longer captions
-    python caption_images.py --max-size 336    # higher resolution captions (may OOM on 16 GB)
+    python caption_images.py --max-tokens 100    # longer captions
+    python caption_images.py --max-size 336      # higher res (may OOM on 16 GB)
+    python caption_images.py --dry-run
 """
 
 import argparse
@@ -29,29 +34,25 @@ import time
 from pathlib import Path
 from PIL import Image
 
-# ─── Configuration ──────────────────────────────────────────────────────────
-
 DEFAULT_MODEL = "mlx-community/SmolVLM-256M-Instruct-4bit"
 DEFAULT_PROMPT = (
     "Describe this image in detail. Include the subject matter, "
     "composition, colors, lighting, style, and any text or notable details. "
     "Write 2-4 sentences."
 )
-DEFAULT_MAX_SIZE = 224      # pixels (long edge) — fits in 16 GB GPU
+DEFAULT_MAX_SIZE = 224
 DEFAULT_TEMPERATURE = 0.1
-DEFAULT_MAX_TOKENS = 60     # enough for 2-4 sentences
+DEFAULT_MAX_TOKENS = 60
 
 
 IMAGE_EXTS = {".jpeg", ".jpg", ".png", ".webp", ".tiff", ".bmp"}
 
 
-# ─── Helpers ─────────────────────────────────────────────────────────────────
-
 def find_images(directory: Path) -> list[Path]:
-    """Find all image files in `directory`, excluding hidden files."""
     return sorted(
         f for f in directory.iterdir()
-        if f.is_file() and f.suffix.lower() in IMAGE_EXTS and not f.name.startswith(".")
+        if f.is_file() and f.suffix.lower() in IMAGE_EXTS
+        and not f.name.startswith(".")
     )
 
 
@@ -59,31 +60,24 @@ def resize_for_gpu(image_path: Path, max_size: int) -> Image.Image:
     """
     Open an image and resize it for GPU-friendly processing.
 
-    mlx-vlm's Idefics3-style vision encoders internally resize images to 512px,
-    which creates ~1000 visual tokens per image. This exhausts Metal GPU memory
-    on 16 GB machines when processing many images. Resizing to 224px before
-    passing to generate() bypasses that internal resize while still providing
-    enough visual detail for good captions.
+    The source images are 512x512 grayscale JPEGs from the pipeline.
+    For the VLM we need:
+      - A small size (224px) to keep visual token count low (~100 instead of ~1000)
+      - RGB mode (VLM vision encoders expect 3-channel input)
     """
     img = Image.open(image_path)
-    if img.mode not in ("RGB", "L"):
+    # VLMs need RGB even if source is grayscale
+    if img.mode not in ("RGB",):
         img = img.convert("RGB")
     if img.width > max_size or img.height > max_size:
         img.thumbnail((max_size, max_size), Image.LANCZOS)
     return img
 
 
-def cleanup():
-    """Force GPU memory cleanup between captioning calls."""
-    gc.collect()
-    try:
-        import mlx.core as mx
-        mx.synchronize()
-    except Exception:
-        pass
+def apply_chat_template(processor, config, prompt_text: str, num_images: int) -> str:
+    from mlx_vlm.prompt_utils import apply_chat_template
+    return apply_chat_template(processor, config, prompt_text, num_images=num_images)
 
-
-# ─── Captioning ──────────────────────────────────────────────────────────────
 
 def caption_one(image_path: Path, model, processor, config, prompt_text: str,
                 max_size: int, max_tokens: int, temperature: float) -> str | None:
@@ -99,13 +93,14 @@ def caption_one(image_path: Path, model, processor, config, prompt_text: str,
     return result.text.strip()
 
 
-def apply_chat_template(processor, config, prompt_text: str, num_images: int) -> str:
-    """Apply the VLM chat template for image captioning."""
-    from mlx_vlm.prompt_utils import apply_chat_template
-    return apply_chat_template(processor, config, prompt_text, num_images=num_images)
+def cleanup():
+    gc.collect()
+    try:
+        import mlx.core as mx
+        mx.synchronize()
+    except Exception:
+        pass
 
-
-# ─── Core: Run Pipeline ─────────────────────────────────────────────────────
 
 def run(directory: Path, model: str, prompt: str, max_size: int,
         dry_run: bool, max_tokens: int, temperature: float):
@@ -115,7 +110,6 @@ def run(directory: Path, model: str, prompt: str, max_size: int,
         print(f"No images found in '{directory}'.")
         return
 
-    # Check how many already have captions
     captioned = sum(1 for f in images if f.with_suffix(".txt").exists())
     to_process = len(images) - captioned
     print(f"Images: {len(images)}")
@@ -130,10 +124,13 @@ def run(directory: Path, model: str, prompt: str, max_size: int,
         for f in images:
             status = "✅" if f.with_suffix(".txt").exists() else "❌"
             size_kb = f.stat().st_size / 1024
-            print(f"  {status} {f.name}  ({size_kb:.0f} KB)")
+            try:
+                with Image.open(f) as im:
+                    print(f"  {status} {f.name}  {im.size}  ({size_kb:.0f} KB)")
+            except:
+                print(f"  {status} {f.name}  ({size_kb:.0f} KB)")
         return
 
-    # Load model ONCE (for speed)
     print(f"Loading {model}...")
     from mlx_vlm import load
     from mlx_vlm.utils import load_config
@@ -173,11 +170,9 @@ def run(directory: Path, model: str, prompt: str, max_size: int,
             print(f"❌ {e}")
             failed += 1
 
-        # GPU cleanup every 5 images (prevents memory leak)
         if i % 5 == 0:
             cleanup()
 
-    # Final cleanup
     cleanup()
 
     total_time = time.time() - start_time
