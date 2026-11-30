@@ -1,0 +1,45 @@
+{
+  "model": "flux2-klein-base-4b",
+  "data": "training",
+  "seed": 42,
+  "steps": 500,
+  "guidance": 4.0,
+  "quantize": 8,
+  "max_resolution": 512,
+  "low_ram": true,
+  "gradient_checkpointing": true,
+  "training_loop": {
+    "num_epochs": 5,
+    "batch_size": 1,
+    "timestep_low": 4,
+    "timestep_high": 45
+  },
+  "optimizer": {
+    "name": "AdamW",
+    "learning_rate": 1e-4
+  },
+  "checkpoint": {
+    "output_path": "checkpoints",
+    "save_frequency": 50
+  },
+  "lora_layers": {
+    "targets": [
+      { "module_path": "transformer_blocks.{block}.attn.to_q",           "blocks": { "start": 0, "end": 5 },  "rank": 16 },
+      { "module_path": "transformer_blocks.{block}.attn.to_k",           "blocks": { "start": 0, "end": 5 },  "rank": 16 },
+      { "module_path": "transformer_blocks.{block}.attn.to_v",           "blocks": { "start": 0, "end": 5 },  "rank": 16 },
+      { "module_path": "transformer_blocks.{block}.attn.to_out",         "blocks": { "start": 0, "end": 5 },  "rank": 16 },
+      { "module_path": "transformer_blocks.{block}.attn.add_q_proj",     "blocks": { "start": 0, "end": 5 },  "rank": 16 },
+      { "module_path": "transformer_blocks.{block}.attn.add_k_proj",     "blocks": { "start": 0, "end": 5 },  "rank": 16 },
+      { "module_path": "transformer_blocks.{block}.attn.add_v_proj",     "blocks": { "start": 0, "end": 5 },  "rank": 16 },
+      { "module_path": "transformer_blocks.{block}.attn.to_add_out",     "blocks": { "start": 0, "end": 5 },  "rank": 16 },
+      { "module_path": "transformer_blocks.{block}.ff.linear_in",        "blocks": { "start": 0, "end": 5 },  "rank": 16 },
+      { "module_path": "transformer_blocks.{block}.ff.linear_out",       "blocks": { "start": 0, "end": 5 },  "rank": 16 },
+      { "module_path": "transformer_blocks.{block}.ff_context.linear_in",  "blocks": { "start": 0, "end": 5 }, "rank": 16 },
+      { "module_path": "transformer_blocks.{block}.ff_context.linear_out", "blocks": { "start": 0, "end": 5 }, "rank": 16 },
+      { "module_path": "single_transformer_blocks.{block}.attn.to_qkv_mlp_proj", "blocks": { "start": 0, "end": 20 }, "rank": 16 },
+      { "module_path": "single_transformer_blocks.{block}.attn.to_out",  "blocks": { "start": 0, "end": 20 },  "rank": 16 },
+      { "module_path": "norm_out.linear", "rank": 16 },
+      { "module_path": "proj_out", "rank": 16 }
+    ]
+  }
+}

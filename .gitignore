@@ -1,1 +1,6 @@
 .DS_Store
+
+# Training checkpoints and cache (large binary files)
+checkpoints/
+lora/
+training/.mflux_cache/
