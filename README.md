@@ -26,7 +26,7 @@ Built on Apple MLX and [mflux](https://github.com/filipstrand/mflux), Imaginator
 - **Zero-OOM Auto-Captioning Pipeline**: Solves the MLX vision-encoder memory explosion bug by pre-scaling inputs, reducing visual tokens from ~1,000 down to ~100 and shrinking peak VRAM from >8 GB down to **1.2 GB**.
 - **Automated Dataset Engineering**: Automated square center-cropping, resolution scaling (512×512), grayscale/tonal normalization, collision-free batch file management, and paired metadata generation.
 - **Precision Target LoRA Layers**: Configurable rank-16 injection across single and double transformer blocks (cross-attention, self-attention, and MLP feedforward layers) with gradient checkpointing.
-- **Production Proven**: Powers the [Comic Illustration LoRA](https://huggingface.co/itslenoid/comic-illustration-lora) model family on Hugging Face, published across dynamic LoRA and pre-fused standalone weights.
+- **Production Proven**: Powers the [FLUX.2 Klein Comic Illustration](https://huggingface.co/itslenoid/flux2-klein-4b-comic-lora) model family on Hugging Face, published across dynamic LoRA and pre-fused standalone weights.
 
 ---
 
@@ -36,10 +36,10 @@ Imaginator was utilized to curate, caption, and train the **Comic Illustration F
 
 | Model Variant | Hugging Face Repository | Format | Adaptation Scale ($\alpha$) | Architectural Characteristics | Best Used For |
 |:---|:---|:---|:---|:---|:---|
-| **Dynamic LoRA** | [**`comic-illustration-lora`**](https://huggingface.co/itslenoid/comic-illustration-lora) | Safetensors (~99 MB) | Configurable ($0.0 \le s \le 2.0$) | Full prompt flexibility, dynamic scale sweeping, multi-adapter chaining. | Custom inference pipelines, storage-constrained workflows. |
-| **Fused Model 1.0x** | [**`comic-illustration-lora-1x`**](https://huggingface.co/itslenoid/comic-illustration-lora-1x) | Standalone Safetensors (~4B) | Baked $1.0\times$ | High compositional fidelity, balanced crosshatching, strict prompt compliance. | Technical diagrams, blueprints, clean line art. |
-| **Fused Model 1.5x** | [**`comic-illustration-lora-1.5x`**](https://huggingface.co/itslenoid/comic-illustration-lora-1.5x) | Standalone Safetensors (~4B) | Baked $1.5\times$ | Balanced aesthetic saturation, pronounced ink shading, dynamic backgrounds. | Comic book panels, character illustrations, cyberpunk scenes. |
-| **Fused Model 2.0x** | [**`comic-illustration-lora-2x`**](https://huggingface.co/itslenoid/comic-illustration-lora-2x) | Standalone Safetensors (~4B) | Baked $2.0\times$ | Aggressive style dominance, maximum ink density, stark woodcut/engraving contrast. | Dark graphic novels, noir posters, heavy pulp art. |
+| **Dynamic LoRA** | [**`flux2-klein-4b-comic-lora`**](https://huggingface.co/itslenoid/flux2-klein-4b-comic-lora) | Safetensors (~99 MB) | Configurable ($0.0 \le s \le 2.0$) | Full prompt flexibility, dynamic scale sweeping, multi-adapter chaining. | Custom inference pipelines, storage-constrained workflows. |
+| **Fused Model 1.0x** | [**`flux2-klein-4b-comic-fused-1x`**](https://huggingface.co/itslenoid/flux2-klein-4b-comic-fused-1x) | Standalone Safetensors (~4B) | Baked $1.0\times$ | High compositional fidelity, balanced crosshatching, strict prompt compliance. | Technical diagrams, blueprints, clean line art. |
+| **Fused Model 1.5x** | [**`flux2-klein-4b-comic-fused-1.5x`**](https://huggingface.co/itslenoid/flux2-klein-4b-comic-fused-1.5x) | Standalone Safetensors (~4B) | Baked $1.5\times$ | Balanced aesthetic saturation, pronounced ink shading, dynamic backgrounds. | Comic book panels, character illustrations, cyberpunk scenes. |
+| **Fused Model 2.0x** | [**`flux2-klein-4b-comic-fused-2x`**](https://huggingface.co/itslenoid/flux2-klein-4b-comic-fused-2x) | Standalone Safetensors (~4B) | Baked $2.0\times$ | Aggressive style dominance, maximum ink density, stark woodcut/engraving contrast. | Dark graphic novels, noir posters, heavy pulp art. |
 
 ---
 
@@ -278,7 +278,7 @@ detailed ink linework, fine crosshatching, dramatic chiaroscuro lighting
 This project is licensed under the **Apache 2.0 License** — see the [LICENSE](LICENSE) file for details.
 
 The trained model weights are released openly on Hugging Face:
-- [itslenoid/comic-illustration-lora](https://huggingface.co/itslenoid/comic-illustration-lora)
-- [itslenoid/comic-illustration-lora-1x](https://huggingface.co/itslenoid/comic-illustration-lora-1x)
-- [itslenoid/comic-illustration-lora-1.5x](https://huggingface.co/itslenoid/comic-illustration-lora-1.5x)
-- [itslenoid/comic-illustration-lora-2x](https://huggingface.co/itslenoid/comic-illustration-lora-2x)
+- [itslenoid/flux2-klein-4b-comic-lora](https://huggingface.co/itslenoid/flux2-klein-4b-comic-lora)
+- [itslenoid/flux2-klein-4b-comic-fused-1x](https://huggingface.co/itslenoid/flux2-klein-4b-comic-fused-1x)
+- [itslenoid/flux2-klein-4b-comic-fused-1.5x](https://huggingface.co/itslenoid/flux2-klein-4b-comic-fused-1.5x)
+- [itslenoid/flux2-klein-4b-comic-fused-2x](https://huggingface.co/itslenoid/flux2-klein-4b-comic-fused-2x)
