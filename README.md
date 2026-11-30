@@ -1,6 +1,6 @@
 # 🎨 Imaginator
 
-### *End-to-End FLUX.2 LoRA Training & Data Engineering Engine for Apple Silicon*
+### End-to-End FLUX.2 LoRA Training & Data Engineering Engine for Apple Silicon
 
 [![Base Model: FLUX.2-klein-4B](https://img.shields.io/badge/Base%20Model-FLUX.2--klein--4B-FF6B6B.svg)](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B)
 [![Engine: MLX & mflux](https://img.shields.io/badge/Engine-Apple%20MLX%20%7C%20mflux-007AFF.svg)](https://github.com/filipstrand/mflux)
