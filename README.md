@@ -117,6 +117,34 @@ This prevents unified RAM fragmentation over large dataset sweeps.
 
 ---
 
+## 🤖 Recommended Workflow: Agent-Driven Execution
+
+While all scripts can be executed manually from a standard terminal, **running Imaginator via dialogue with an autonomous AI coding agent (such as [`opencode`](https://github.com/opencode-ai/opencode), Claude Code, or Antigravity) is the strongly recommended workflow**.
+
+### Why Run With an Agent?
+
+Generative diffusion pipelines and VLM data preparation are long-running, multi-stage processes that inevitably encounter real-world operational friction:
+- **Transient Network Timeouts**: Downloading multi-gigabyte base model weights or VLM checkpoints from Hugging Face can experience connection resets or timeouts.
+- **Metal Memory Fragmentation**: Processing extensive image sets can occasionally cause transient Metal buffer spikes on consumer hardware.
+- **Background Process Drops**: Multi-hour training loops can be interrupted by system sleep, process timeouts, or memory pressure.
+
+When driving the pipeline through a conversational CLI agent like `opencode`, the agent does not merely execute commands—**it anticipates failure modes, runs self-monitoring background loops, and self-heals issues automatically**:
+
+1. **Self-Healing Downloads**: Catches Hugging Face socket drops or HTTP 504 timeouts, applying exponential backoff and resuming from local caches without starting over.
+2. **Dynamic Memory Scaling**: If a VLM batch hits Metal memory pressure, the agent automatically detects the warning, adjusts `--max-size` (e.g. from 224px down to 192px) or decreases `--max-tokens`, and resumes seamlessly.
+3. **Automated Training Checkpoint Resuming**: If a training run is interrupted, the agent inspects `training/checkpoints/`, identifies the most recent `.zip` checkpoint, and resumes training from that exact step.
+4. **Data Pairing Verification**: Before launching training, the agent verifies that every `.jpeg` image has an intact, non-empty `.txt` caption pair.
+
+```bash
+# Example: Launching an autonomous run via opencode
+opencode "Run the Imaginator pipeline on new images in training/: normalize them, generate VLM captions, and train a 500-step FLUX.2 LoRA with mflux. Monitor execution and self-heal any timeouts or memory pressure."
+```
+
+> [!TIP]
+> **For Autonomous Agents:** Detailed runtime contracts, command parameters, idempotency guidelines, and the failure-recovery matrix are documented in [AGENTS.md](AGENTS.md).
+
+---
+
 ## 🛠️ Quickstart Guide
 
 ### 1. Installation & Environment Setup
